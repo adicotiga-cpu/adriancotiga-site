@@ -18,7 +18,7 @@ figs = "\n".join(
     for n, (a, w, h, p) in enumerate(rows, 1))
 
 html = f'''<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>adrian cotiga — fotograf pe film</title><meta name="description" content="adrian cotiga — fotografie pe film"><meta name="theme-color" content="#fcfcfa"><link rel="stylesheet" href="style.css"></head><body>
+<title>adrian cotiga — fotograf pe film</title><meta name="description" content="adrian cotiga — fotografie pe film"><meta name="claude:search" content="Film photography portfolio site: a minimal grid of analog photos on an off-white background with small lowercase monospace captions. Click a photo to view it large and step through with arrow keys."><meta name="theme-color" content="#fcfcfa"><link rel="stylesheet" href="style.css"></head><body>
 <header><a href="index.html">adrian cotiga</a><nav><a href="index.html" class="on">works</a><a href="info.html">info</a></nav></header>
 <p class="meta">fotografie pe film · {len(rows)} cadre · 2019–2026</p>
 <main class="grid">
