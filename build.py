@@ -18,15 +18,15 @@ figs = "\n".join(
     for n, (a, w, h, p) in enumerate(rows, 1))
 
 html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>adrian cotiga — film photographer</title><meta name="description" content="adrian cotiga — film photography"><meta name="claude:search" content="Film photography portfolio site: a minimal grid of analog photos on an off-white background with small lowercase monospace captions. Click a photo to view it large and step through with arrow keys."><meta name="theme-color" content="#fcfcfa"><link rel="stylesheet" href="style.css"></head><body>
-<header><a href="index.html">adrian cotiga</a><nav><a href="index.html" class="on">works</a><a href="info.html">info</a></nav></header>
-<p class="meta">film photography · {len(rows)} frames</p>
-<main class="grid">
+<title>adrian cotiga — film photographer</title><meta name="description" content="adrian cotiga — film photography"><meta name="claude:search" content="Film photography portfolio site: one photo at a time, full screen on an off-white background, moving to the next with a soft slide on scroll, swipe or arrow keys, plus an index grid where photos fade in as you scroll.">
+<meta name="theme-color" content="#fcfcfa"><link rel="stylesheet" href="style.css?v=3"></head><body class="view">
+<header><a href="index.html">adrian cotiga</a><nav><a href="#" id="toView" class="on">works</a><a href="#" id="toIndex">index</a><a href="info.html">info</a></nav></header>
+<section id="stage" aria-live="polite"><img class="cur" alt=""><img class="nxt" alt=""></section>
+<div id="hud"><span id="cap"></span><span id="ticks"></span><span id="hint">scroll · swipe · ← →</span></div>
+<main class="grid" hidden>
 {figs}
 </main>
-<footer>© adrian cotiga</footer>
-<div id="lb"><img alt=""><div class="bar"><span id="cap"></span><span><button id="pv" aria-label="previous">←</button><button id="nx" aria-label="next">→</button><button id="cl">close</button></span></div></div>
-<script src="lightbox.js?v=2"></script></body></html>
+<script src="gallery.js?v=3"></script></body></html>
 '''
 open("index.html", "w").write(html)
 print(len(rows), "fotografii")
