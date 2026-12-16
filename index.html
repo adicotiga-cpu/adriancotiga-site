@@ -1,0 +1,33 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>adrian cotiga — fotograf pe film</title><meta name="theme-color" content="#fcfcfa"><link rel="stylesheet" href="style.css"></head><body>
+<header><a href="index.html">adrian cotiga</a><nav><a href="index.html" class="on">works</a><a href="info.html">info</a></nav></header>
+<p class="meta">fotograf pe film — [oraș] · 18 lucrări · [an–an]</p>
+<main class="grid">
+<figure data-i="0"><div class="ph l"></div><figcaption><span>[titlu serie 01]</span><span>[an]</span></figcaption></figure>
+<figure data-i="1"><div class="ph p"></div><figcaption><span>[titlu serie 02]</span><span>[an]</span></figcaption></figure>
+<figure data-i="2"><div class="ph l"></div><figcaption><span>[titlu serie 03]</span><span>[an]</span></figcaption></figure>
+<figure data-i="3"><div class="ph s"></div><figcaption><span>[titlu serie 04]</span><span>[an]</span></figcaption></figure>
+<figure data-i="4"><div class="ph l"></div><figcaption><span>[titlu serie 05]</span><span>[an]</span></figcaption></figure>
+<figure data-i="5"><div class="ph p"></div><figcaption><span>[titlu serie 06]</span><span>[an]</span></figcaption></figure>
+<figure data-i="6"><div class="ph l"></div><figcaption><span>[titlu serie 07]</span><span>[an]</span></figcaption></figure>
+<figure data-i="7"><div class="ph p"></div><figcaption><span>[titlu serie 08]</span><span>[an]</span></figcaption></figure>
+<figure data-i="8"><div class="ph l"></div><figcaption><span>[titlu serie 09]</span><span>[an]</span></figcaption></figure>
+<figure data-i="9"><div class="ph l"></div><figcaption><span>[titlu serie 10]</span><span>[an]</span></figcaption></figure>
+<figure data-i="10"><div class="ph s"></div><figcaption><span>[titlu serie 11]</span><span>[an]</span></figcaption></figure>
+<figure data-i="11"><div class="ph p"></div><figcaption><span>[titlu serie 12]</span><span>[an]</span></figcaption></figure>
+<figure data-i="12"><div class="ph l"></div><figcaption><span>[titlu serie 13]</span><span>[an]</span></figcaption></figure>
+<figure data-i="13"><div class="ph p"></div><figcaption><span>[titlu serie 14]</span><span>[an]</span></figcaption></figure>
+<figure data-i="14"><div class="ph l"></div><figcaption><span>[titlu serie 15]</span><span>[an]</span></figcaption></figure>
+<figure data-i="15"><div class="ph s"></div><figcaption><span>[titlu serie 16]</span><span>[an]</span></figcaption></figure>
+<figure data-i="16"><div class="ph l"></div><figcaption><span>[titlu serie 17]</span><span>[an]</span></figcaption></figure>
+<figure data-i="17"><div class="ph p"></div><figcaption><span>[titlu serie 18]</span><span>[an]</span></figcaption></figure>
+</main>
+<footer>© adrian cotiga</footer>
+<div id="lb"><div class="ph"></div><div class="bar"><span id="cap"></span><span><button id="pv">←</button><button id="nx">→</button><button id="cl">închide</button></span></div></div>
+<script>
+const f=[...document.querySelectorAll('.grid figure')],lb=document.getElementById('lb'),im=lb.querySelector('.ph'),cap=document.getElementById('cap');let c=0;
+function show(i){c=(i+f.length)%f.length;const s=f[c].querySelector('.ph');im.className=s.className;cap.textContent=(c+1)+' / '+f.length+' — '+f[c].querySelector('span').textContent;lb.classList.add('open')}
+f.forEach((el,i)=>el.onclick=()=>show(i));
+pv.onclick=()=>show(c-1);nx.onclick=()=>show(c+1);cl.onclick=()=>lb.classList.remove('open');
+document.onkeydown=e=>{if(!lb.classList.contains('open'))return;if(e.key==='ArrowLeft')show(c-1);if(e.key==='ArrowRight')show(c+1);if(e.key==='Escape')lb.classList.remove('open')};
+</script></body></html>
