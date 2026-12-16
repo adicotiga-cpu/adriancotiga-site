@@ -17,16 +17,22 @@ figs = "\n".join(
     f'alt="film photograph, {LAB[a]}"><figcaption><span>{n:02d}</span><span>{LAB[a]}</span></figcaption></figure>'
     for n, (a, w, h, p) in enumerate(rows, 1))
 
-html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>adrian cotiga — film photographer</title><meta name="description" content="adrian cotiga — film photography"><meta name="claude:search" content="Film photography portfolio site: a minimal grid of analog photos on an off-white background with small lowercase monospace captions. Click a photo to view it large and step through with arrow keys."><meta name="theme-color" content="#fcfcfa"><link rel="stylesheet" href="style.css"></head><body>
-<header><a href="index.html">adrian cotiga</a><nav><a href="index.html" class="on">works</a><a href="info.html">info</a></nav></header>
-<p class="meta">film photography · {len(rows)} frames</p>
-<main class="grid">
+HERO = "i-DbkGv2v"  # poza de deschidere aleasă de Adi (coasta, 2023)
+hero = next(p for a_, w_, h_, p in rows if HERO in p)
+hk = next(x for x in hero.split("/") if x.startswith("i-"))
+hl = next(LAB[a_] for a_, w_, h_, p in rows if p == hero)
+html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>adrian cotiga — film photographer</title><meta name="description" content="adrian cotiga — film photography"><meta name="claude:search" content="Film photography portfolio site: one photo fills the screen under a small header; swiping or scrolling up shrinks it into a neat three-column grid of thumbnails, and pulling down at the top brings it back. Tapping a thumbnail opens a full-screen viewer that slides between photos.">
+<meta name="theme-color" content="#f1f1ef"><link rel="stylesheet" href="style.css?v=8"><link rel="preload" as="image" href="{url(hero,"X2")}"></head><body class="hero">
+<header><a href="index.html">adrian cotiga</a><nav><a href="#" id="toGrid">works</a><a href="info.html">info</a></nav></header>
+<section id="hero" data-key="{hk}"><div class="frame"><img src="{url(hero,"X2")}" alt="film photograph"><span id="hint">swipe up — pull back</span></div>
+<p class="hcap"><span>{len(rows)} frames · film</span><span>{hl}</span></p></section>
+<section id="works"><p class="stats">{len(rows)} frames · film · 2019–2026</p><main class="grid">
 {figs}
-</main>
-<footer>© adrian cotiga</footer>
-<div id="lb"><img alt=""><div class="bar"><span id="cap"></span><span><button id="pv" aria-label="previous">←</button><button id="nx" aria-label="next">→</button><button id="cl">close</button></span></div></div>
-<script src="lightbox.js?v=2"></script></body></html>
+</main><footer>© adrian cotiga</footer></section>
+<section id="stage" hidden><img class="cur" alt=""><img class="nxt" alt=""></section>
+<div id="hud" hidden><span id="cap"></span><span id="ticks"></span><a href="#" id="back">← all frames</a></div>
+<script src="gallery.js?v=7"></script></body></html>
 '''
 open("index.html", "w").write(html)
 print(len(rows), "fotografii")

@@ -4,6 +4,6 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/radr1235/public_html/
-    - /bin/cp -f index.html info.html style.css lightbox.js $DEPLOYPATH
+    - /bin/cp -f index.html info.html style.css gallery.js $DEPLOYPATH
     - /bin/mkdir -p ${DEPLOYPATH}img
     - /bin/cp -Rf img/thumb img/full ${DEPLOYPATH}img/
