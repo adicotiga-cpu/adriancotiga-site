@@ -1,38 +1,42 @@
-:root{--bg:#fcfcfa;--fg:#1a1a1a;--mute:#8a8a85;--gap:24px;--ease:cubic-bezier(.22,.61,.2,1)}
+:root{--bg:#fcfcfa;--fg:#1a1a1a;--mute:#8a8a85;--ease:cubic-bezier(.22,.61,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);color:var(--fg)}
 body{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;text-transform:lowercase;padding:28px 32px 48px}
 a{color:inherit;text-decoration:none}
 a:hover{text-decoration:underline}
-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:72px;position:relative;z-index:3}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:72px;position:relative;z-index:5}
 nav a{margin-left:20px;color:var(--mute)}
 nav a.on{color:var(--fg)}
-/* viewer: o fotografie pe ecran */
-#stage,#hud{display:none}
-body.view{overflow:hidden;height:100vh}
-body.view #stage{display:block;position:fixed;inset:72px 32px 64px;overflow:hidden;cursor:e-resize}
+[hidden]{display:none!important}
+/* câmpul cu toate cadrele: zoom + drag */
+body.field,body.view{overflow:hidden;height:100vh;height:100dvh;overscroll-behavior:none}
+#field{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#field.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;display:grid;gap:14px;grid-auto-rows:auto;align-items:center}
+#world figure{opacity:0;transform:scale(.94);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+#world figure.shown{opacity:1;transform:none}
+#world img{display:block;width:100%;height:auto;background:#eeede8;pointer-events:none;-webkit-user-drag:none}
+#world figcaption{margin-top:4px;color:var(--mute);font-size:10px;display:flex;justify-content:space-between}
+#fhud,#hud{position:fixed;left:32px;right:32px;bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--mute);z-index:5;pointer-events:none}
+#hud a{pointer-events:auto;color:var(--fg)}
+body.view #field,body.view #fhud{display:none}
+/* vizualizare: o fotografie */
+#stage{position:fixed;inset:72px 32px 64px;overflow:hidden;cursor:e-resize;z-index:4;background:var(--bg)}
 #stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .9s var(--ease),opacity .9s var(--ease),filter .9s var(--ease)}
-#stage .cur{opacity:1;transform:none}
 #stage .nxt{opacity:0}
 #stage .from-r{transform:translateX(6%) scale(.98);opacity:0;transition:none}
 #stage .from-l{transform:translateX(-6%) scale(.98);opacity:0;transition:none}
 #stage .in{transform:none;opacity:1}
 #stage .out-l{transform:translateX(-6%) scale(.98);opacity:0;filter:blur(2px)}
 #stage .out-r{transform:translateX(6%) scale(.98);opacity:0;filter:blur(2px)}
-body.view #hud{display:flex;position:fixed;left:32px;right:32px;bottom:24px;justify-content:space-between;align-items:center;color:var(--mute);gap:16px}
+#stage .pop{animation:pop .7s var(--ease)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 #ticks{display:flex;gap:3px;align-items:flex-end;height:10px}
 #ticks i{width:1px;height:5px;background:var(--mute);opacity:.5;transition:height .4s,opacity .4s}
 #ticks i.on{height:10px;opacity:1;background:var(--fg)}
-/* index */
-.grid[hidden]{display:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:56px var(--gap);align-items:end}
-.grid figure{cursor:zoom-in;opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
-.grid figure.shown{opacity:1;transform:none}
-.grid img{display:block;width:100%;height:auto;background:#eeede8}
-figcaption{margin-top:8px;color:var(--mute);display:flex;justify-content:space-between}
 .info{max-width:520px}
 .info p{margin-bottom:20px}
 footer{margin-top:120px;color:var(--mute)}
-@media(max-width:600px){body{padding:20px}header{flex-direction:column;gap:8px;margin-bottom:48px}nav a{margin:0 16px 0 0}
- body.view #stage{inset:96px 12px 64px}body.view #hud{left:20px;right:20px}#ticks,#hint{display:none}}
-@media(prefers-reduced-motion:reduce){#stage img,.grid figure{transition:opacity .3s!important;transform:none!important;filter:none!important}}
+@media(max-width:600px){body{padding:20px}header{margin-bottom:48px}nav a{margin:0 0 0 16px}
+ #stage{inset:72px 12px 64px}#fhud,#hud{left:20px;right:20px}#ticks,#zoom{display:none}#fhint{text-align:right}}
+@media(prefers-reduced-motion:reduce){#stage img,#world figure{transition:opacity .3s!important;transform:none!important;filter:none!important;animation:none!important}}
