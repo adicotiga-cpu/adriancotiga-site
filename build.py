@@ -1,0 +1,28 @@
+"""Generează index.html din photos.txt (album lățime înălțime cale-smugmug)."""
+LAB = {"Venetia_2026": "veneția · 2026", "Film2026_M3": "2026", "Italy_On_Film_2026": "italia · 2026",
+       "Film_2019": "2019", "2023": "2023", "FILM": "film"}
+
+def url(p, size):
+    base = "https://photos.smugmug.com/" + ("" if p.startswith("FILM/") else "photos/")
+    key = next(s for s in p.split("/") if s.startswith("i-"))
+    return f"{base}{p}/{size}/{key}-{size}.jpg"
+
+rows = [l.split() for l in open("photos.txt") if l.strip()]
+figs = "\n".join(
+    f'<figure data-full="{url(p,"X2")}"><img src="{url(p,"L")}" width="{w}" height="{h}" loading="lazy" '
+    f'alt="fotografie pe film, {LAB[a]}"><figcaption><span>{n:02d}</span><span>{LAB[a]}</span></figcaption></figure>'
+    for n, (a, w, h, p) in enumerate(rows, 1))
+
+html = f'''<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>adrian cotiga — fotograf pe film</title><meta name="description" content="adrian cotiga — fotografie pe film"><meta name="theme-color" content="#fcfcfa"><link rel="stylesheet" href="style.css"></head><body>
+<header><a href="index.html">adrian cotiga</a><nav><a href="index.html" class="on">works</a><a href="info.html">info</a></nav></header>
+<p class="meta">fotografie pe film · {len(rows)} cadre · 2019–2026</p>
+<main class="grid">
+{figs}
+</main>
+<footer>© adrian cotiga</footer>
+<div id="lb"><img alt=""><div class="bar"><span id="cap"></span><span><button id="pv" aria-label="anterioara">←</button><button id="nx" aria-label="următoarea">→</button><button id="cl">închide</button></span></div></div>
+<script src="lightbox.js"></script></body></html>
+'''
+open("index.html", "w").write(html)
+print(len(rows), "fotografii")
