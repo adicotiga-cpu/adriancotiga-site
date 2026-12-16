@@ -9,20 +9,20 @@ const N=figs.length;let busyMode=false;
 function fly(from,to,src,done){const f=document.createElement('img');f.id='fly';f.src=src;const set=r=>Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
   set(from);document.body.appendChild(f);f.getBoundingClientRect();requestAnimationFrame(()=>set(to));setTimeout(()=>{f.remove();done&&done()},880)}
 function toGrid(){if(busyMode||!B.classList.contains('hero'))return;busyMode=true;
-  const from=heroSec.querySelector('.frame').getBoundingClientRect();scrollTo(0,0);B.className='grid';
+  const from=heroSec.querySelector('.frame').getBoundingClientRect();scrollTo(0,0);B.className='is-grid';
   const t=figs[0];t.style.visibility='hidden';const to=t.getBoundingClientRect();
   fly(from,to,heroImg.src,()=>{t.style.visibility='';busyMode=false})}
-function toHero(){if(busyMode||!B.classList.contains('grid'))return;busyMode=true;
+function toHero(){if(busyMode||!B.classList.contains('is-grid'))return;busyMode=true;
   const t=figs[0],from=t.getBoundingClientRect();t.style.visibility='hidden';
   B.className='hero';const to=heroSec.querySelector('.frame').getBoundingClientRect();heroImg.style.opacity=0;
   fly(from,to,heroImg.src,()=>{heroImg.style.opacity='';t.style.visibility='';busyMode=false})}
 // declanșatoare: scroll / swipe în sus pe poză; „pull back” sus pe grilă
 addEventListener('wheel',e=>{if(B.classList.contains('hero')&&e.deltaY>8){e.preventDefault();toGrid()}
-  else if(B.classList.contains('grid')&&scrollY<=0&&e.deltaY<-30)toHero()},{passive:false});
+  else if(B.classList.contains('is-grid')&&scrollY<=0&&e.deltaY<-30)toHero()},{passive:false});
 let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
 addEventListener('touchmove',e=>{if(B.classList.contains('hero'))e.preventDefault()},{passive:false});
 addEventListener('touchend',e=>{if(ty==null)return;const dy=e.changedTouches[0].clientY-ty;ty=null;
-  if(B.classList.contains('hero')&&dy<-40)toGrid();else if(B.classList.contains('grid')&&scrollY<=0&&dy>70)toHero()},{passive:true});
+  if(B.classList.contains('hero')&&dy<-40)toGrid();else if(B.classList.contains('is-grid')&&scrollY<=0&&dy>70)toHero()},{passive:true});
 heroSec.addEventListener('click',toGrid);
 addEventListener('keydown',e=>{if(B.classList.contains('hero')&&['ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();toGrid()}});
 document.getElementById('toGrid').onclick=e=>{e.preventDefault();if(B.classList.contains('view'))close();else if(B.classList.contains('hero'))toGrid();else scrollTo({top:0,behavior:'smooth'})};
@@ -35,7 +35,7 @@ const pre=i=>{const im=new Image();im.src=src((i+N)%N)};
 function label(){cap.textContent=String(c+1).padStart(2,'0')+' / '+N+' — '+lab(c);tks.forEach((t,i)=>t.classList.toggle('on',i===c))}
 function open(i){opened=Date.now();keepY=scrollY;c=i;a.className='cur pop';a.src=src(i);setTimeout(()=>a.classList.remove('pop'),600);
   B.className='view';stage.hidden=hud.hidden=false;label();pre(i+1);pre(i-1)}
-function close(){B.className='grid';stage.hidden=hud.hidden=true;const r=figs[c].getBoundingClientRect();scrollTo(0,keepY);
+function close(){B.className='is-grid';stage.hidden=hud.hidden=true;const r=figs[c].getBoundingClientRect();scrollTo(0,keepY);
   const y=figs[c].getBoundingClientRect();if(y.top<0||y.bottom>innerHeight)figs[c].scrollIntoView({block:'center'})}
 function go(d){if(busy)return;const n=(c+d+N)%N;busy=true;b.src=src(n);b.className='nxt '+(d>0?'from-r':'from-l');
   const run=()=>{requestAnimationFrame(()=>{a.className='cur out-'+(d>0?'l':'r');b.className='nxt in'});
