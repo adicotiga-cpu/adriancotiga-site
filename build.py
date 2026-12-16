@@ -1,15 +1,19 @@
-"""Generează index.html din photos.txt (album lățime înălțime cale-smugmug)."""
+"""Generează index.html din photos.txt (album lățime înălțime cale-smugmug). Imaginile sunt în img/full (2000px) și img/thumb (800px)."""
 LAB = {"Venetia_2026": "veneția · 2026", "Film2026_M3": "2026", "Italy_On_Film_2026": "italia · 2026",
        "Film_2019": "2019", "2023": "2023", "FILM": "film"}
 
+from PIL import Image
+
 def url(p, size):
-    base = "https://photos.smugmug.com/" + ("" if p.startswith("FILM/") else "photos/")
-    key = next(s for s in p.split("/") if s.startswith("i-"))
-    return f"{base}{p}/{size}/{key}-{size}.jpg"
+    key = next(s for s in p.split("/") if s.startswith("i-"))[2:].lower()
+    return f"img/{'full' if size == 'X2' else 'thumb'}/{key}.jpg"
+
+def dims(p):
+    return Image.open(url(p, "L")).size
 
 rows = [l.split() for l in open("photos.txt") if l.strip()]
 figs = "\n".join(
-    f'<figure data-full="{url(p,"X2")}"><img src="{url(p,"L")}" width="{w}" height="{h}" loading="lazy" '
+    f'<figure data-full="{url(p,"X2")}"><img src="{url(p,"L")}" width="{dims(p)[0]}" height="{dims(p)[1]}" loading="lazy" '
     f'alt="fotografie pe film, {LAB[a]}"><figcaption><span>{n:02d}</span><span>{LAB[a]}</span></figcaption></figure>'
     for n, (a, w, h, p) in enumerate(rows, 1))
 
