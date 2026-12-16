@@ -55,20 +55,23 @@ addEventListener('keydown',e=>{if(!B.classList.contains('view'))return;
   else if(e.key==='Escape')close()});
 document.getElementById('back').onclick=e=>{e.preventDefault();close()};
 
-// mobil: ritm editorial fix — rând plin, pereche, poză decalată dreapta, pereche, poză decalată stânga, pereche…
-const mq=matchMedia('(max-width:600px)'),GAP=10,ROW=34,CAP=22;
-const SEQ=['full','pair','right','pair','left','pair'];
+// ritm editorial fix (mobil și desktop): rând plin, pereche/trio, poză decalată dreapta, pereche, decalată stânga, pereche/trio…
+const mq=matchMedia('(max-width:600px)');
 function layout(){
- if(!mq.matches){g.classList.remove('free');g.style.height='';figs.forEach(f=>{f.style.left=f.style.top=f.style.width=''});return}
+ const M=mq.matches,GAP=M?10:16,ROW=M?34:72,CAP=22;
+ const SEQ=M?['full','pair','right','pair','left','pair']:['full','trio','right','pair','left','trio'];
  g.classList.add('free');const W=g.clientWidth,ar=f=>{const im=f.querySelector('img');return (+im.getAttribute('height'))/(+im.getAttribute('width'))||.67};
  const q=figs.slice(),land=f=>ar(f)<1;
  const take=pred=>{let k=q.slice(0,8).findIndex(pred);if(k<0)k=0;return q.splice(k,1)[0]};
  let y=0,s=0;const out=[];const put=(f,x,w)=>out.push(f)&&Object.assign(f.style,{left:Math.round(x)+'px',top:Math.round(y)+'px',width:Math.round(w)+'px'});
- while(q.length){let t=SEQ[s++%SEQ.length];if(t=='pair'&&q.length<2)t='full';
-  if(t=='pair'){const a=take(f=>!land(f))||take(()=>1),b=take(f=>land(a)?land(f):!land(f));const h=(W-GAP)/(1/ar(a)+1/ar(b)),wa=h/ar(a);
-   put(a,0,wa);put(b,wa+GAP,W-wa-GAP);y+=h+CAP+ROW}
-  else{const f=(s==1)?q.shift():take(land);const w=land(f)?(t=='full'?W:W*.66):W*(t=='full'?.6:.5);
-   put(f,t=='right'?W-w:0,w);y+=w*ar(f)+CAP+ROW}}
+ const HM=M?1e9:Math.min(innerHeight*.62,540);let ri=0;
+ const row=fs=>{let h=(W-GAP*(fs.length-1))/fs.reduce((a,f)=>a+1/ar(f),0),x=0;if(h>HM){h=HM;const tw=fs.reduce((a,f)=>a+h/ar(f),0)+GAP*(fs.length-1);x=[0,(W-tw)/2,W-tw][ri++%3]}fs.forEach(f=>{const w=h/ar(f);put(f,x,w);x+=w+GAP});y+=h+CAP+ROW};
+ while(q.length){let t=SEQ[s++%SEQ.length];if(t=='trio'&&q.length<3)t='pair';if(t=='pair'&&q.length<2)t='full';
+  if(t=='pair'){const a=take(f=>!land(f)),b=take(f=>land(a)?land(f):!land(f));row([a,b])}
+  else if(t=='trio'){const a=take(f=>!land(f)),b=take(f=>!land(f)),c=take(f=>!land(f));row([a,b,c])}
+  else{const f=(s==1)?q.shift():take(land);
+   const w=M?(land(f)?(t=='full'?W:W*.66):W*(t=='full'?.6:.5)):(land(f)?(t=='full'?W*.78:W*.56):W*(t=='full'?.42:.36));
+   const w2=Math.min(w,HM/ar(f));put(f,t=='right'?W-w2:0,w2);y+=w2*ar(f)+CAP+ROW}}
  g.style.height=Math.round(y-ROW)+'px';
  figs=out;figs.forEach((f,i)=>{f.querySelector('span').textContent=String(i+1).padStart(2,'0')})}
 layout();let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;layout()}});
