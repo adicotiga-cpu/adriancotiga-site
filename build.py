@@ -24,7 +24,7 @@ hl = next(LAB[a_] for a_, w_, h_, p in rows if p == hero)
 html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>adrian cotiga — film photographer</title><meta name="description" content="adrian cotiga — film photography"><meta name="claude:search" content="Film photography portfolio site: one photo fills the screen under a small header; swiping or scrolling up shrinks it into a neat three-column grid of thumbnails, and pulling down at the top brings it back. Tapping a thumbnail opens a full-screen viewer that slides between photos.">
 <meta name="theme-color" content="#f1f1ef"><link rel="stylesheet" href="style.css?v=12"><link rel="preload" as="image" href="{url(hero,"X2")}"></head><body class="hero">
-<header><a href="index.html" class="name"><span class="g">adrian</span> <span class="hl">cotiga</span></a><nav><a href="#" id="toGrid">works</a><a href="info.html">info</a></nav></header>
+<header><a href="index.html">adrian cotiga</a><nav><a href="#" id="toGrid">works</a><a href="info.html">info</a></nav></header>
 <section id="hero" data-key="{hk}"><div class="frame"><img src="{url(hero,"X2")}" alt="film photograph"><span id="hint">swipe up — pull back</span></div>
 <p class="hcap"><span>{len(rows)} frames · film</span><span>{hl}</span></p></section>
 <section id="works"><p class="stats">{len(rows)} frames · film · 2019–2026</p><main class="grid">
