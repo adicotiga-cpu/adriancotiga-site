@@ -1,0 +1,9 @@
+---
+# Deploy in public_html prin cPanel Git Version Control.
+# Doar copiază fișierele site-ului; nu șterge nimic (în public_html stă și deersphotography.com).
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/radr1235/public_html/
+    - /bin/cp -f index.html info.html style.css lightbox.js $DEPLOYPATH
+    - /bin/mkdir -p ${DEPLOYPATH}img
+    - /bin/cp -Rf img/thumb img/full ${DEPLOYPATH}img/
