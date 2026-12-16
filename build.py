@@ -26,7 +26,7 @@ html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 </main>
 <footer>© adrian cotiga</footer>
 <div id="lb"><img alt=""><div class="bar"><span id="cap"></span><span><button id="pv" aria-label="previous">←</button><button id="nx" aria-label="next">→</button><button id="cl">close</button></span></div></div>
-<script src="lightbox.js"></script></body></html>
+<script src="lightbox.js?v=2"></script></body></html>
 '''
 open("index.html", "w").write(html)
 print(len(rows), "fotografii")
