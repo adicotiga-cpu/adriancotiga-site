@@ -41,7 +41,7 @@ function go(d){if(busy)return;const n=(c+d+N)%N;busy=true;b.src=src(n);b.classNa
   const run=()=>{requestAnimationFrame(()=>{a.className='cur out-'+(d>0?'l':'r');b.className='nxt in'});
     setTimeout(()=>{[a,b]=[b,a];a.className='cur';b.className='nxt';b.removeAttribute('src');c=n;label();pre(c+1);pre(c-1);busy=false},900)};
   b.decode?b.decode().then(run,run):run()}
-figs.forEach((f,i)=>f.onclick=()=>open(i));
+figs.forEach(f=>f.onclick=()=>open(figs.indexOf(f)));
 let acc=0,lock=0;
 stage.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const now=Date.now();if(now<lock)return;acc+=e.deltaY+e.deltaX;
   if(Math.abs(acc)>60){go(acc>0?1:-1);acc=0;lock=now+1000}},{passive:false});
@@ -55,21 +55,21 @@ addEventListener('keydown',e=>{if(!B.classList.contains('view'))return;
   else if(e.key==='Escape')close()});
 document.getElementById('back').onclick=e=>{e.preventDefault();close()};
 
-// mobil: „dale” — rânduri cu o poză sau două, aliniate stânga/dreapta, alt aranjament la fiecare încărcare
-const mq=matchMedia('(max-width:600px)'),GAP=10,rnd=(a,b)=>a+Math.random()*(b-a);
+// mobil: ritm editorial fix — rând plin, pereche, poză decalată dreapta, pereche, poză decalată stânga, pereche…
+const mq=matchMedia('(max-width:600px)'),GAP=10,ROW=34,CAP=22;
+const SEQ=['full','pair','right','pair','left','pair'];
 function layout(){
  if(!mq.matches){g.classList.remove('free');g.style.height='';figs.forEach(f=>{f.style.left=f.style.top=f.style.width=''});return}
  g.classList.add('free');const W=g.clientWidth,ar=f=>{const im=f.querySelector('img');return (+im.getAttribute('height'))/(+im.getAttribute('width'))||.67};
- let y=0,i=0,last='',singles=0;
- const put=(f,x,w)=>Object.assign(f.style,{left:Math.round(x)+'px',top:Math.round(y)+'px',width:Math.round(w)+'px'});
- while(i<figs.length){
-  const pair=i>0&&i+1<figs.length&&(singles>=2||Math.random()<.55);
-  let side=Math.random()<.5?'l':'r';if(side==last&&Math.random()<.7)side=side=='l'?'r':'l';if(i==0)side='l';
-  if(pair){const a=figs[i],b=figs[i+1],T=Math.random()<.4?1:rnd(.78,.9),h=(T*W-GAP)/(1/ar(a)+1/ar(b)),wa=h/ar(a),wb=h/ar(b),x0=side=='l'?0:W-(wa+GAP+wb);
-   put(a,x0,wa);put(b,x0+wa+GAP,wb);y+=h+GAP;i+=2;singles=0}
-  else{const f=figs[i];let k=i==0?.72:rnd(.56,.76);if(ar(f)>1.1)k*=.66;const w=W*k;
-   put(f,side=='l'?0:W-w,w);y+=w*ar(f)+GAP;i++;singles++}
-  last=side}
- g.style.height=Math.round(y)+'px'}
+ const q=figs.slice(),land=f=>ar(f)<1;
+ const take=pred=>{let k=q.slice(0,8).findIndex(pred);if(k<0)k=0;return q.splice(k,1)[0]};
+ let y=0,s=0;const out=[];const put=(f,x,w)=>out.push(f)&&Object.assign(f.style,{left:Math.round(x)+'px',top:Math.round(y)+'px',width:Math.round(w)+'px'});
+ while(q.length){let t=SEQ[s++%SEQ.length];if(t=='pair'&&q.length<2)t='full';
+  if(t=='pair'){const a=take(f=>!land(f))||take(()=>1),b=take(f=>land(a)?land(f):!land(f));const h=(W-GAP)/(1/ar(a)+1/ar(b)),wa=h/ar(a);
+   put(a,0,wa);put(b,wa+GAP,W-wa-GAP);y+=h+CAP+ROW}
+  else{const f=(s==1)?q.shift():take(land);const w=land(f)?(t=='full'?W:W*.66):W*(t=='full'?.6:.5);
+   put(f,t=='right'?W-w:0,w);y+=w*ar(f)+CAP+ROW}}
+ g.style.height=Math.round(y-ROW)+'px';
+ figs=out;figs.forEach((f,i)=>{f.querySelector('span').textContent=String(i+1).padStart(2,'0')})}
 layout();let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;layout()}});
 }

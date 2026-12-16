@@ -63,4 +63,5 @@ footer{margin-top:80px;color:var(--mute)}
  .grid.free{display:block;position:relative}
  .grid.free figure{position:absolute;aspect-ratio:auto;margin:0;background:none}
  .grid.free img{position:static;display:block;width:100%;height:auto}
+ .grid.free figcaption{display:flex;justify-content:space-between;height:16px;margin-top:6px;font-size:10px;letter-spacing:.08em;color:var(--mute)}
 }
