@@ -58,14 +58,9 @@ footer{margin-top:80px;color:var(--mute)}
 #hint{top:calc(100% + 26px);bottom:auto;color:var(--mute);text-shadow:none}
 .hcap{position:absolute;left:0;right:0;bottom:0}
 }
-/* mobile: loose, uneven layout, every frame in its own proportions */
+/* mobile: tiles in rows of one or two, left/right, positions set by gallery.js */
 @media(max-width:600px){
- .grid{display:block;columns:3;column-gap:12px}
- .grid figure{aspect-ratio:auto;break-inside:avoid;width:100%;margin:0 0 16px;background:none}
- .grid img{position:static;display:block;width:100%;height:auto}
- .grid figure:nth-child(5n+2){width:78%;margin-left:auto;margin-bottom:38px}
- .grid figure:nth-child(5n+3){width:88%;margin-top:18px}
- .grid figure:nth-child(5n+4){width:66%;margin-left:14%;margin-bottom:46px}
- .grid figure:nth-child(7n+5){width:92%;margin-left:auto}
- .grid figure:nth-child(9n+7){width:72%;margin-bottom:54px}
+ .grid.free{display:block;position:relative}
+ .grid.free figure{position:absolute;aspect-ratio:auto;margin:0;background:none}
+ .grid.free img{position:static;display:block;width:100%;height:auto}
 }

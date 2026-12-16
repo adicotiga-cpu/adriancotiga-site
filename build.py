@@ -32,7 +32,7 @@ html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 </main><footer>© adrian cotiga</footer></section>
 <section id="stage" hidden><img class="cur" alt=""><img class="nxt" alt=""></section>
 <div id="hud" hidden><span id="cap"></span><span id="ticks"></span><a href="#" id="back">← all frames</a></div>
-<script src="gallery.js?v=7"></script></body></html>
+<script src="gallery.js?v=9"></script></body></html>
 '''
 open("index.html", "w").write(html)
 print(len(rows), "fotografii")

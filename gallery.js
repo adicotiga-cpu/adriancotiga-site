@@ -54,4 +54,22 @@ addEventListener('keydown',e=>{if(!B.classList.contains('view'))return;
   else if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go(-1)}
   else if(e.key==='Escape')close()});
 document.getElementById('back').onclick=e=>{e.preventDefault();close()};
+
+// mobil: „dale” — rânduri cu o poză sau două, aliniate stânga/dreapta, alt aranjament la fiecare încărcare
+const mq=matchMedia('(max-width:600px)'),GAP=10,rnd=(a,b)=>a+Math.random()*(b-a);
+function layout(){
+ if(!mq.matches){g.classList.remove('free');g.style.height='';figs.forEach(f=>{f.style.left=f.style.top=f.style.width=''});return}
+ g.classList.add('free');const W=g.clientWidth,ar=f=>{const im=f.querySelector('img');return (+im.getAttribute('height'))/(+im.getAttribute('width'))||.67};
+ let y=0,i=0,last='',singles=0;
+ const put=(f,x,w)=>Object.assign(f.style,{left:Math.round(x)+'px',top:Math.round(y)+'px',width:Math.round(w)+'px'});
+ while(i<figs.length){
+  const pair=i>0&&i+1<figs.length&&(singles>=2||Math.random()<.55);
+  let side=Math.random()<.5?'l':'r';if(side==last&&Math.random()<.7)side=side=='l'?'r':'l';if(i==0)side='l';
+  if(pair){const a=figs[i],b=figs[i+1],T=Math.random()<.4?1:rnd(.78,.9),h=(T*W-GAP)/(1/ar(a)+1/ar(b)),wa=h/ar(a),wb=h/ar(b),x0=side=='l'?0:W-(wa+GAP+wb);
+   put(a,x0,wa);put(b,x0+wa+GAP,wb);y+=h+GAP;i+=2;singles=0}
+  else{const f=figs[i];let k=i==0?.72:rnd(.56,.76);if(ar(f)>1.1)k*=.66;const w=W*k;
+   put(f,side=='l'?0:W-w,w);y+=w*ar(f)+GAP;i++;singles++}
+  last=side}
+ g.style.height=Math.round(y)+'px'}
+layout();let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;layout()}});
 }
