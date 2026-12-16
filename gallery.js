@@ -4,12 +4,14 @@ let figs=[...g.children];
 for(let i=figs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[figs[i],figs[j]]=[figs[j],figs[i]]}
 // poza de deschidere e prima în grilă, ca să „intre” în locul ei
 const hk=heroSec.dataset.key.slice(2).toLowerCase();const hi=figs.findIndex(f=>f.dataset.full.includes(hk));if(hi>0)figs.unshift(...figs.splice(hi,1));
-figs.forEach((el,i)=>{el.querySelector('span').textContent=String(i+1).padStart(2,'0');el.style.transitionDelay=Math.min(i,24)*28+'ms';g.appendChild(el)});
+figs.forEach((el,i)=>{el.querySelector('span').textContent=String(i+1).padStart(2,'0');g.appendChild(el)});
 const N=figs.length;let busyMode=false;
-function fly(from,to,src,done){const f=document.createElement('img');f.id='fly';f.src=src;const set=r=>Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-  set(from);document.body.appendChild(f);f.getBoundingClientRect();requestAnimationFrame(()=>set(to));setTimeout(()=>{f.remove();done&&done()},880)}
+function fly(from,to,src,done){const f=document.createElement('img');f.id='fly';f.src=src;
+  Object.assign(f.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});document.body.appendChild(f);
+  const go=()=>{f.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${to.left-from.left}px,${to.top-from.top}px) scale(${to.width/from.width},${to.height/from.height})`}))};
+  (f.decode?f.decode().then(go,go):go());setTimeout(()=>{f.remove();done&&done()},900)}
 function toGrid(){if(busyMode||!B.classList.contains('hero'))return;busyMode=true;
-  const from=heroSec.querySelector('.frame').getBoundingClientRect();scrollTo(0,0);B.className='is-grid';
+  const from=heroSec.querySelector('.frame').getBoundingClientRect();scrollTo(0,0);B.className='is-grid';startReveal();
   const t=figs[0];t.style.visibility='hidden';const to=t.getBoundingClientRect();
   fly(from,to,heroImg.src,()=>{t.style.visibility='';busyMode=false})}
 function toHero(){if(busyMode||!B.classList.contains('is-grid'))return;busyMode=true;
@@ -31,15 +33,16 @@ const stage=document.getElementById('stage'),hud=document.getElementById('hud'),
 let a=stage.querySelector('.cur'),b=stage.querySelector('.nxt'),c=0,busy=false,opened=0,keepY=0;
 ticks.innerHTML='<i></i>'.repeat(N);const tks=[...ticks.children];
 const src=i=>figs[i].dataset.full,lab=i=>figs[i].querySelectorAll('span')[1].textContent;
-const pre=i=>{const im=new Image();im.src=src((i+N)%N)};
+const pre=i=>{const im=new Image();im.src=src((i+N)%N);im.decode&&im.decode().catch(()=>{})};
 function label(){cap.textContent=String(c+1).padStart(2,'0')+' / '+N+' — '+lab(c);tks.forEach((t,i)=>t.classList.toggle('on',i===c))}
-function open(i){opened=Date.now();keepY=scrollY;c=i;a.className='cur pop';a.src=src(i);setTimeout(()=>a.classList.remove('pop'),600);
+function open(i){opened=Date.now();keepY=scrollY;c=i;a.src=figs[i].querySelector('img').currentSrc;a.className='cur pop';setTimeout(()=>a.classList.remove('pop'),600);
+  const hi=new Image();hi.src=src(i);(hi.decode?hi.decode():Promise.resolve()).then(()=>{if(c===i)a.src=hi.src},()=>{});
   B.className='view';stage.hidden=hud.hidden=false;label();pre(i+1);pre(i-1)}
 function close(){B.className='is-grid';stage.hidden=hud.hidden=true;const r=figs[c].getBoundingClientRect();scrollTo(0,keepY);
   const y=figs[c].getBoundingClientRect();if(y.top<0||y.bottom>innerHeight)figs[c].scrollIntoView({block:'center'})}
 function go(d){if(busy)return;const n=(c+d+N)%N;busy=true;b.src=src(n);b.className='nxt '+(d>0?'from-r':'from-l');
   const run=()=>{requestAnimationFrame(()=>{a.className='cur out-'+(d>0?'l':'r');b.className='nxt in'});
-    setTimeout(()=>{[a,b]=[b,a];a.className='cur';b.className='nxt';b.removeAttribute('src');c=n;label();pre(c+1);pre(c-1);busy=false},900)};
+    setTimeout(()=>{[a,b]=[b,a];a.className='cur';b.className='nxt';b.removeAttribute('src');c=n;label();pre(c+1);pre(c-1);busy=false},820)};
   b.decode?b.decode().then(run,run):run()}
 figs.forEach(f=>f.onclick=()=>open(figs.indexOf(f)));
 let acc=0,lock=0;
@@ -75,4 +78,7 @@ function layout(){
  g.style.height=Math.round(y-ROW)+'px';
  figs=out;figs.forEach((f,i)=>{f.querySelector('span').textContent=String(i+1).padStart(2,'0')})}
 layout();let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;layout()}});
+// apariție la scroll: doar pozele care intră în ecran, câte un mic decalaj pe rând
+const io=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(e.isIntersecting){const f=e.target;f.style.transitionDelay=(k++*70)+'ms';f.classList.add('in');io.unobserve(f)}})},{rootMargin:'0px 0px -6% 0px'});
+let revealOn=false;function startReveal(){if(revealOn)return;revealOn=true;figs[0].classList.add('in');figs.forEach(f=>io.observe(f))}
 }

@@ -24,12 +24,13 @@ body.hero #works{visibility:hidden}
 .stats{color:var(--mute);margin:-24px 0 14px;letter-spacing:.06em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
 .grid figure{position:relative;aspect-ratio:4/3;overflow:hidden;background:#e6e6e3;cursor:zoom-in;opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.22,.61,.2,1),transform .7s cubic-bezier(.22,.61,.2,1)}
-body.is-grid .grid figure{opacity:1;transform:none}
+.grid figure.in{opacity:1;transform:none}
+.grid figure{will-change:opacity,transform;backface-visibility:hidden}
 .grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .grid figure:hover img{transform:scale(1.03)}
 .grid figcaption{display:none}
 footer{margin-top:80px;color:var(--mute)}
-#fly{position:fixed;z-index:5;object-fit:cover;pointer-events:none;transition:all .85s var(--ease)}
+#fly{position:fixed;z-index:5;object-fit:cover;pointer-events:none;transform-origin:0 0;will-change:transform;transition:transform .85s var(--ease)}
 /* 3. vizualizare */
 #stage{position:fixed;inset:0;z-index:8;background:var(--bg);cursor:e-resize}
 #stage img{position:absolute;left:var(--pad);right:var(--pad);top:var(--top);bottom:64px;width:calc(100% - 2*var(--pad));height:calc(100% - var(--top) - 64px);object-fit:contain;transition:transform .9s var(--ease),opacity .9s var(--ease),filter .9s var(--ease)}
@@ -37,8 +38,8 @@ footer{margin-top:80px;color:var(--mute)}
 #stage .from-r{transform:translateX(6%) scale(.98);opacity:0;transition:none}
 #stage .from-l{transform:translateX(-6%) scale(.98);opacity:0;transition:none}
 #stage .in{transform:none;opacity:1}
-#stage .out-l{transform:translateX(-6%) scale(.98);opacity:0;filter:blur(2px)}
-#stage .out-r{transform:translateX(6%) scale(.98);opacity:0;filter:blur(2px)}
+#stage .out-l{transform:translateX(-6%) scale(.98);opacity:0}
+#stage .out-r{transform:translateX(6%) scale(.98);opacity:0}
 #stage .pop{animation:pop .6s cubic-bezier(.22,.61,.2,1)}
 @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 #hud{position:fixed;left:var(--pad);right:var(--pad);bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--mute);z-index:9}
