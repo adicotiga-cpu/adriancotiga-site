@@ -30,7 +30,8 @@ body.hero #works{visibility:hidden}
 .grid figure:hover img{transform:scale(1.03)}
 .grid figcaption{display:none}
 footer{margin-top:80px;color:var(--mute)}
-#fly{position:fixed;z-index:5;object-fit:cover;pointer-events:none;transform-origin:0 0;will-change:transform;transition:transform .85s var(--ease),clip-path .85s var(--ease)}
+#fly{position:fixed;z-index:5;overflow:hidden;pointer-events:none;will-change:left,top,width,height}
+#fly img{display:block;width:100%;height:100%;object-fit:cover}
 /* 3. vizualizare */
 #stage{position:fixed;inset:0;z-index:8;background:var(--bg);cursor:e-resize}
 #stage img{position:absolute;left:var(--pad);right:var(--pad);top:var(--top);bottom:64px;width:calc(100% - 2*var(--pad));height:calc(100% - var(--top) - 64px);object-fit:contain;transition:transform .9s var(--ease),opacity .9s var(--ease),filter .9s var(--ease)}

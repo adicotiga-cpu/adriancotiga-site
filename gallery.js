@@ -6,24 +6,22 @@ for(let i=figs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[figs[i
 const hk=heroSec.dataset.key.slice(2).toLowerCase();const hi=figs.findIndex(f=>f.dataset.full.includes(hk));if(hi>0)figs.unshift(...figs.splice(hi,1));
 figs.forEach((el,i)=>{el.querySelector('span').textContent=String(i+1).padStart(2,'0');g.appendChild(el)});
 const N=figs.length;let busyMode=false;
-// zbor poză mare <-> prima poză din grilă: scalare uniformă + decupaj (fără deformare)
-function fly(hr,tr,src,done,back){const f=document.createElement('img');f.id='fly';f.src=src;
-  const R=(heroImg.naturalHeight/heroImg.naturalWidth)||tr.height/tr.width;
-  const bw=Math.max(hr.width,hr.height/R),bh=bw*R,bx=hr.left+(hr.width-bw)/2,by=hr.top+(hr.height-bh)/2,k=tr.width/bw;
-  const crop=`inset(${hr.top-by}px ${bx+bw-hr.right}px ${by+bh-hr.bottom}px ${hr.left-bx}px)`,full='inset(0px 0px 0px 0px)';
-  const T=`translate(${tr.left-bx}px,${tr.top-by}px) scale(${k})`;
-  const A={transform:'none',clipPath:crop},Z={transform:T,clipPath:full};
-  Object.assign(f.style,{left:bx+'px',top:by+'px',width:bw+'px',height:bh+'px'},back?Z:A);document.body.appendChild(f);
-  const go=()=>{f.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>Object.assign(f.style,back?A:Z)))};
-  (f.decode?f.decode().then(go,go):go());setTimeout(()=>{f.remove();done&&done()},900)}
+// zbor poză mare <-> prima poză din grilă, animat cu GSAP Flip (fără deformare: cutia își schimbă mărimea, poza rămâne „cover”)
+gsap.registerPlugin(Flip);
 function toGrid(){if(busyMode||!B.classList.contains('hero'))return;busyMode=true;
-  const hr=heroSec.querySelector('.frame').getBoundingClientRect();scrollTo(0,0);B.className='is-grid';startReveal();
-  const t=figs[0];t.style.visibility='hidden';const tr=t.querySelector('img').getBoundingClientRect();
-  fly(hr,tr,heroImg.src,()=>{t.style.visibility='';busyMode=false})}
+  const frame=heroSec.querySelector('.frame');
+  const r=frame.getBoundingClientRect();scrollTo(0,0);
+  const box=document.createElement('div');box.id='fly';box.innerHTML='<img alt="">';box.firstChild.src=heroImg.src;
+  Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(box);
+  B.className='is-grid';startReveal();
+  const t=figs[0],ti=t.querySelector('img');t.style.visibility='hidden';
+  Flip.fit(box,ti,{duration:1.15,ease:'expo.inOut',scale:false,absolute:true,onComplete:()=>{t.style.visibility='';box.remove();busyMode=false}})}
 function toHero(){if(busyMode||!B.classList.contains('is-grid'))return;busyMode=true;
-  const t=figs[0],tr=t.querySelector('img').getBoundingClientRect();t.style.visibility='hidden';
-  B.className='hero';const hr=heroSec.querySelector('.frame').getBoundingClientRect();heroImg.style.opacity=0;
-  fly(hr,tr,heroImg.src,()=>{heroImg.style.opacity='';t.style.visibility='';busyMode=false},true)}
+  const t=figs[0],ti=t.querySelector('img'),r=ti.getBoundingClientRect();
+  const box=document.createElement('div');box.id='fly';box.innerHTML='<img alt="">';box.firstChild.src=heroImg.src;
+  Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(box);
+  t.style.visibility='hidden';B.className='hero';heroImg.style.opacity=0;
+  Flip.fit(box,heroSec.querySelector('.frame'),{duration:1.15,ease:'expo.inOut',scale:false,absolute:true,onComplete:()=>{heroImg.style.opacity='';t.style.visibility='';box.remove();busyMode=false}})}
 // declanșatoare: scroll / swipe în sus pe poză; „pull back” sus pe grilă
 addEventListener('wheel',e=>{if(B.classList.contains('hero')&&e.deltaY>8){e.preventDefault();toGrid()}
   else if(B.classList.contains('is-grid')&&scrollY<=0&&e.deltaY<-30)toHero()},{passive:false});
@@ -86,5 +84,5 @@ function layout(){
 layout();let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;layout()}});
 // apariție la scroll: doar pozele care intră în ecran, câte un mic decalaj pe rând
 const io=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(e.isIntersecting){const f=e.target;f.style.transitionDelay=(k++*70)+'ms';f.classList.add('in');io.unobserve(f)}})},{rootMargin:'0px 0px -6% 0px'});
-let revealOn=false;function startReveal(){if(revealOn)return;revealOn=true;figs[0].classList.add('in');figs.forEach(f=>io.observe(f))}
+let revealOn=false;function startReveal(){if(revealOn)return;revealOn=true;const f0=figs[0];f0.style.transition='none';f0.classList.add('in');f0.getBoundingClientRect();f0.style.transition='';figs.forEach(f=>io.observe(f))}
 }

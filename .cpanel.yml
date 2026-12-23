@@ -5,5 +5,6 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home/radr1235/public_html/
     - /bin/cp -f index.html info.html style.css gallery.js $DEPLOYPATH
-    - /bin/mkdir -p ${DEPLOYPATH}img
+    - /bin/mkdir -p ${DEPLOYPATH}img ${DEPLOYPATH}vendor
+    - /bin/cp -f vendor/gsap.min.js vendor/Flip.min.js ${DEPLOYPATH}vendor/
     - /bin/cp -Rf img/thumb img/full ${DEPLOYPATH}img/
