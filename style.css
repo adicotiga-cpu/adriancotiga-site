@@ -33,6 +33,7 @@ footer{margin-top:80px;color:var(--mute)}
 #fly{position:fixed;z-index:5;overflow:hidden;pointer-events:none;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
 #fly img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
 body.busy{overflow:hidden}
+html,body{overscroll-behavior-y:none}
 #works{transition:opacity .6s var(--ease)}
 body.leaving #works{opacity:0}
 /* 3. vizualizare */
