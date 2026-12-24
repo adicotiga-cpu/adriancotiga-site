@@ -6,27 +6,38 @@ for(let i=figs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[figs[i
 const hk=heroSec.dataset.key.slice(2).toLowerCase();const hi=figs.findIndex(f=>f.dataset.full.includes(hk));if(hi>0)figs.unshift(...figs.splice(hi,1));
 figs.forEach((el,i)=>{el.querySelector('span').textContent=String(i+1).padStart(2,'0');g.appendChild(el)});
 const N=figs.length;let busyMode=false;
-// zbor poză mare <-> prima poză din grilă, animat cu GSAP Flip (fără deformare: cutia își schimbă mărimea, poza rămâne „cover”)
+// zbor poză mare <-> prima poză din grilă. Doar transformări (GPU), fără redimensionare de layout la fiecare cadru:
+// o „fereastră” (decupajul) și poza din ea se animă separat, cu GSAP, ca să nu se deformeze și să nu sacadeze.
 gsap.registerPlugin(Flip);
+const lerp=(a,b,p)=>({x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p,w:a.w+(b.w-a.w)*p,h:a.h+(b.h-a.h)*p});
+const R=r=>({x:r.left,y:r.top,w:r.width,h:r.height});
+function morph(A,B,src,back,done){
+  const ar=(heroImg.naturalHeight/heroImg.naturalWidth)||B.h/B.w;
+  const cw=Math.max(A.w,A.h/ar),C={x:A.x+(A.w-cw)/2,y:A.y+(A.h-cw*ar)/2,w:cw,h:cw*ar};
+  const box=document.createElement('div');box.id='fly';const im=document.createElement('img');im.src=src;im.alt='';box.appendChild(im);
+  Object.assign(box.style,{left:A.x+'px',top:A.y+'px',width:A.w+'px',height:A.h+'px'});Object.assign(im.style,{width:C.w+'px',height:C.h+'px'});
+  const st={p:back?1:0};
+  const draw=()=>{const p=st.p,W=lerp(A,B,p),I=lerp(C,B,p),sx=W.w/A.w,sy=W.h/A.h;
+    box.style.transform=`translate3d(${W.x-A.x}px,${W.y-A.y}px,0) scale(${sx},${sy})`;
+    im.style.transform=`translate3d(${(I.x-W.x)/sx}px,${(I.y-W.y)/sy}px,0) scale(${I.w/C.w/sx},${I.h/C.h/sy})`};
+  draw();document.body.appendChild(box);
+  const go=()=>gsap.to(st,{p:back?0:1,duration:1.1,ease:'expo.inOut',onUpdate:draw,onComplete:()=>{done&&done();requestAnimationFrame(()=>box.remove())}});
+  im.decode?im.decode().then(go,go):go()}
 function toGrid(){if(busyMode||!B.classList.contains('hero'))return;busyMode=true;
-  const frame=heroSec.querySelector('.frame');
-  const r=frame.getBoundingClientRect();scrollTo(0,0);
-  const box=document.createElement('div');box.id='fly';box.innerHTML='<img alt="">';box.firstChild.src=heroImg.src;
-  Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(box);
-  B.className='is-grid';startReveal();
-  const t=figs[0],ti=t.querySelector('img');t.style.visibility='hidden';
-  Flip.fit(box,ti,{duration:1.15,ease:'expo.inOut',scale:false,absolute:true,onComplete:()=>{t.style.visibility='';box.remove();busyMode=false}})}
+  const A=R(heroSec.querySelector('.frame').getBoundingClientRect());scrollTo(0,0);
+  B.className='is-grid busy';startReveal();
+  const t=figs[0],ti=t.querySelector('img');ti.loading='eager';t.style.visibility='hidden';
+  morph(A,R(ti.getBoundingClientRect()),heroImg.src,false,()=>{t.style.visibility='';B.classList.remove('busy');busyMode=false})}
 function toHero(){if(busyMode||!B.classList.contains('is-grid'))return;busyMode=true;
-  const t=figs[0],ti=t.querySelector('img'),r=ti.getBoundingClientRect();
-  const box=document.createElement('div');box.id='fly';box.innerHTML='<img alt="">';box.firstChild.src=heroImg.src;
-  Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(box);
-  t.style.visibility='hidden';B.className='hero';heroImg.style.opacity=0;
-  Flip.fit(box,heroSec.querySelector('.frame'),{duration:1.15,ease:'expo.inOut',scale:false,absolute:true,onComplete:()=>{heroImg.style.opacity='';t.style.visibility='';box.remove();busyMode=false}})}
+  const t=figs[0],ti=t.querySelector('img'),Bt=R(ti.getBoundingClientRect());
+  B.classList.add('busy','leaving');t.style.visibility='hidden';
+  const A=R(heroSec.querySelector('.frame').getBoundingClientRect());
+  morph(A,Bt,heroImg.src,true,()=>{B.className='hero';t.style.visibility='';busyMode=false})}
 // declanșatoare: scroll / swipe în sus pe poză; „pull back” sus pe grilă
-addEventListener('wheel',e=>{if(B.classList.contains('hero')&&e.deltaY>8){e.preventDefault();toGrid()}
+addEventListener('wheel',e=>{if(busyMode){e.preventDefault();return}if(B.classList.contains('hero')&&e.deltaY>8){e.preventDefault();toGrid()}
   else if(B.classList.contains('is-grid')&&scrollY<=0&&e.deltaY<-30)toHero()},{passive:false});
 let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
-addEventListener('touchmove',e=>{if(B.classList.contains('hero'))e.preventDefault()},{passive:false});
+addEventListener('touchmove',e=>{if(busyMode||B.classList.contains('hero'))e.preventDefault()},{passive:false});
 addEventListener('touchend',e=>{if(ty==null)return;const dy=e.changedTouches[0].clientY-ty;ty=null;
   if(B.classList.contains('hero')&&dy<-40)toGrid();else if(B.classList.contains('is-grid')&&scrollY<=0&&dy>70)toHero()},{passive:true});
 heroSec.addEventListener('click',toGrid);
