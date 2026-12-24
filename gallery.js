@@ -44,12 +44,12 @@ heroSec.addEventListener('click',toGrid);
 addEventListener('keydown',e=>{if(B.classList.contains('hero')&&['ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();toGrid()}});
 document.getElementById('toGrid').onclick=e=>{e.preventDefault();if(B.classList.contains('view'))close();else if(B.classList.contains('hero'))toGrid();else scrollTo({top:0,behavior:'smooth'})};
 // vizualizare cu tranziții
-const stage=document.getElementById('stage'),hud=document.getElementById('hud'),cap=document.getElementById('cap'),ticks=document.getElementById('ticks'),lic=document.getElementById('lic');
+const stage=document.getElementById('stage'),hud=document.getElementById('hud'),cap=document.getElementById('cap'),ticks=document.getElementById('ticks');
 let a=stage.querySelector('.cur'),b=stage.querySelector('.nxt'),c=0,busy=false,opened=0,keepY=0;
 ticks.innerHTML='<i></i>'.repeat(N);const tks=[...ticks.children];
 const src=i=>figs[i].dataset.full,lab=i=>figs[i].querySelectorAll('span')[1].textContent;
 const pre=i=>{const im=new Image();im.src=src((i+N)%N);im.decode&&im.decode().catch(()=>{})};
-function label(){cap.textContent=String(c+1).padStart(2,'0')+' / '+N+' — '+lab(c);const s=figs[c].dataset.stocksy;lic.hidden=!s;if(s)lic.href=s;tks.forEach((t,i)=>t.classList.toggle('on',i===c))}
+function label(){cap.textContent=String(c+1).padStart(2,'0')+' / '+N+' — '+lab(c);tks.forEach((t,i)=>t.classList.toggle('on',i===c))}
 function open(i){opened=Date.now();keepY=scrollY;c=i;a.src=figs[i].querySelector('img').currentSrc;a.className='cur pop';setTimeout(()=>a.classList.remove('pop'),600);
   const hi=new Image();hi.src=src(i);(hi.decode?hi.decode():Promise.resolve()).then(()=>{if(c===i)a.src=hi.src},()=>{});
   B.className='view';stage.hidden=hud.hidden=false;label();pre(i+1);pre(i-1)}

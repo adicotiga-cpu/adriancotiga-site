@@ -21,7 +21,7 @@ body:not(.hero) #hero{visibility:hidden;pointer-events:none}
 /* 2. grila aliniată */
 #works{opacity:1}
 body.hero #works{visibility:hidden}
-.stats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;color:var(--mute);margin:-24px 0 14px;letter-spacing:.06em}
+.stats{color:var(--mute);margin:-24px 0 14px;letter-spacing:.06em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
 .grid figure{position:relative;aspect-ratio:4/3;overflow:hidden;background:#e6e6e3;cursor:zoom-in;opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.22,.61,.2,1),transform .7s cubic-bezier(.22,.61,.2,1)}
 .grid figure.in{opacity:1;transform:none}
@@ -48,7 +48,7 @@ body.leaving #works{opacity:0}
 #stage .pop{animation:pop .6s cubic-bezier(.22,.61,.2,1)}
 @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 #hud{position:fixed;left:var(--pad);right:var(--pad);bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--mute);z-index:9}
-#hud a{color:var(--fg)}#hud a.hl{color:#ff5500}
+#hud a{color:var(--fg)}
 #ticks{display:flex;gap:3px;align-items:flex-end;height:10px}
 #ticks i{width:1px;height:5px;background:var(--mute);opacity:.5;transition:height .4s,opacity .4s}
 #ticks i.on{height:10px;opacity:1;background:var(--fg)}
@@ -56,7 +56,7 @@ body.leaving #works{opacity:0}
 .info p{margin-bottom:20px;line-height:1.9}
 .hl{color:#ff5500}a.hl:hover{text-decoration:underline}
 @media(max-width:600px){:root{--pad:20px;--top:84px}body{padding:24px var(--pad)}header{margin-bottom:60px}nav a{margin:0 0 0 18px}
- .grid{grid-template-columns:repeat(3,1fr);gap:4px}.stats{margin-top:-30px}#ticks{display:none}#lic{position:absolute;left:0;bottom:100%}}
+ .grid{grid-template-columns:repeat(3,1fr);gap:4px}.stats{margin-top:-30px}#ticks{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* phones (portrait): intro photo fills the whole screen, cropped; header and captions sit on top */
 @media (orientation:portrait){
@@ -76,3 +76,5 @@ header{transition:color .5s}
 .grid.free figcaption{display:flex;justify-content:space-between;height:16px;margin-top:6px;font-size:10px;letter-spacing:.08em;color:var(--mute)}
 }
 .g{color:var(--mute)}
+/* narrow phones: keep the three menu items on one line with the name */
+@media(max-width:389px){header{letter-spacing:.03em}nav a{margin-left:12px}header a{white-space:nowrap}}
